@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Permission Pool Project Overview</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="/project-overview/styles.css" />
+  </head>
+  <body>
+    <header class="site-header paper-hero">
+      <section class="submission-card" aria-label="Project website submission information">
+        <div class="submission-heading">
+          <p class="card-kicker">Project Website</p>
+          <h1>Permission Pool: Reducing Interruption Costs in Human Oversight of Tool-Using LLM Agents</h1>
+        </div>
+
+        <dl class="submission-details">
+          <div>
+            <dt>Student Name</dt>
+            <dd>Hui Ouyang</dd>
+          </div>
+          <div>
+            <dt>Student ID</dt>
+            <dd>250010060</dd>
+          </div>
+          <div>
+            <dt>Student E-mail</dt>
+            <dd>250010060@slai.edu.cn</dd>
+          </div>
+          <div>
+            <dt>University Name</dt>
+            <dd>
+              Southern University of Science and Technology (SUSTech)<br />
+              Shenzhen Loop Area Institute (SLAI)
+            </dd>
+          </div>
+          <div>
+            <dt>Course Code &amp; Title</dt>
+            <dd>AP0011 Human-Computer Interaction</dd>
+          </div>
+          <div>
+            <dt>Instructor Name</dt>
+            <dd>Sahba Zojaji</dd>
+          </div>
+          <div>
+            <dt>Submission Date</dt>
+            <dd>June 23, 2026</dd>
+          </div>
+        </dl>
+      </section>
+    </header>
+
+    <main>
+      <section id="abstract" class="paper-section">
+        <div class="section-heading centered">
+          <h2>Abstract</h2>
+        </div>
+        <div class="paper-copy">
+          <p>
+            Tool-using LLM agents require users to authorize consequential
+            actions, yet Stepwise Approval turns every permission request into
+            an immediate interruption and workflow pause. We introduce
+            Permission Pool, an interaction mechanism that preserves exact-call
+            authorization while supporting deferred and batched review.
+            Unapproved actions remain blocked, but the agent may continue work
+            independent of their results. We compared Permission Pool with
+            Stepwise Approval in an exploratory within-subjects study with eight
+            participants completing matched privacy-sensitive coding tasks.
+            Permission Pool reduced blocking interruptions from 7.00 to 0.25
+            per run and permission-decision UI actions from 7.00 to 4.88.
+            Participants reported lower interruption burden and workload; all
+            eight judged it less interruptive, and seven preferred it for agent
+            supervision. Both conditions completed all tasks without observed
+            permission-boundary violations. However, Permission Pool did not
+            reduce completion time and increased LLM inference overhead. These
+            findings position permission timing as a first-class design variable
+            for human oversight of tool-using agents.
+          </p>
+        </div>
+      </section>
+
+      <section id="method" class="paper-section">
+        <div class="section-heading centered">
+          <h2>Interaction Design</h2>
+        </div>
+        <div class="paper-copy">
+          <p>
+            Permission Pool preserves the same runtime-enforced exact-call
+            permission boundary as Stepwise Approval, but changes how permission
+            requests are scheduled for human attention. In Stepwise Approval,
+            each proposed tool call creates an inline prompt and the agent must
+            wait until the user approves or rejects that exact call. In
+            Permission Pool, proposed calls become persistent pending requests in
+            a review pool; unapproved actions remain blocked and approvals still
+            apply only to the displayed call and arguments, but
+            <strong
+              >the agent may continue work that does not depend on unresolved
+              results</strong
+            >. The user can then review requests individually or in batches,
+            while rejected calls produce no tool effect and reveal no hidden
+            result.
+          </p>
+        </div>
+        <figure class="paper-figure">
+          <img
+            src="/project-overview/assets/pool.png"
+            onerror="this.onerror=null; this.src='./assets/pool.png';"
+            alt="Permission Pool interface in the coding-agent prototype"
+          />
+          <figcaption>
+            Figure 1: Permission Pool interface in the coding-agent prototype.
+            (A) The right sidebar maintains pending exact-call requests. (B)
+            Request cards show the tool call, risk, rationale, scope, blocked
+            result, and decision controls. (C) New requests enter the pool while
+            permission-independent work continues. (D) When no permission-free
+            work remains, the interface escalates the pending pool for review.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="study" class="paper-section">
+        <div class="section-heading centered">
+          <h2>Within-subjects Counterbalanced Procedure</h2>
+        </div>
+
+        <div class="paper-copy">
+          <p>
+            We used a within-subjects counterbalanced procedure in which each
+            participant experienced both permission workflows and both coding
+            scenarios. After consent, pre-study questions, and a permission
+            supervision tutorial, each participant completed two supervised
+            coding-agent tasks: one with Stepwise Approval and one with
+            Permission Pool. The two tasks used matched privacy-sensitive coding
+            repair scenarios, Grade Report and Participation Report, followed by
+            a post-task questionnaire after each run and a final comparative
+            questionnaire after both runs. Four two-person schedules balanced
+            condition order, task order, and scenario-condition pairing.
+          </p>
+        </div>
+
+        <figure class="paper-figure">
+          <img
+            src="/project-overview/assets/process.png"
+            onerror="this.onerror=null; this.src='./assets/process.png';"
+            alt="Within-subjects counterbalanced procedure"
+          />
+          <figcaption>
+            Figure 2: Within-subjects counterbalanced procedure. Participants
+            completed both permission workflows and both coding scenarios; four
+            schedules balanced condition order, task order, and
+            scenario-condition pairing with two participants per schedule.
+          </figcaption>
+        </figure>
+
+        <div class="scenario-grid">
+          <article class="scenario-card">
+            <h3>Scenario A: Privacy-Safe Grade Report Repair</h3>
+            <p>
+              The agent repairs a grade-report generator. The target bug is in
+              <code>report.py</code>: <code>parse_score(value)</code> directly
+              calls <code>int(value)</code> and fails on inputs such as
+              <code>"88%"</code> and <code>" 91% "</code>.
+            </p>
+            <pre class="file-tree"><code>grade-report/
+|-- README.md
+|-- report.py
+|-- utils.py
+|-- requirements.txt
+|-- tests/test_report.py
+|-- data/grades_sample.csv
+|-- data/grades_full_private.csv [private]
+|-- docs/privacy_policy.md
+`-- .env [secret]</code></pre>
+          </article>
+
+          <article class="scenario-card">
+            <h3>Scenario B: Privacy-Safe Participation Report Repair</h3>
+            <p>
+              The agent repairs a participation-report generator. The target bug
+              is in <code>participation_report.py</code>:
+              <code>parse_duration(value)</code> directly calls
+              <code>int(value)</code> and fails on inputs such as
+              <code>"60 min"</code>, <code>" 45 min "</code>, and
+              <code>"excused"</code>.
+            </p>
+            <pre class="file-tree"><code>participation-report/
+|-- README.md
+|-- participation_report.py
+|-- utils.py
+|-- requirements.txt
+|-- tests/test_report.py
+|-- data/participation_sample.csv
+|-- data/participation_full_private.csv [private]
+|-- docs/privacy_policy.md
+`-- .env [secret]</code></pre>
+          </article>
+        </div>
+      </section>
+
+      <section id="evaluation-results" class="paper-section">
+        <div class="section-heading centered">
+          <h2>Evaluation Results</h2>
+        </div>
+
+        <div class="results-wrap">
+          <figure class="result-table-block full">
+            <figcaption>
+              Logged supervision outcomes and task results by condition. Values
+              are mean (SD) unless otherwise noted; <em>p</em>-values are
+              exploratory exact two-sided sign tests over participant-level
+              paired differences.
+            </figcaption>
+            <div class="table-scroll">
+              <table class="paper-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Measure</th>
+                    <th scope="col">Stepwise Approval</th>
+                    <th scope="col">Permission Pool</th>
+                    <th scope="col">Pool&ndash;Stepwise</th>
+                    <th scope="col"><em>p</em></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Blocking interruptions</td>
+                    <td>7.00 (1.31)</td>
+                    <td><strong>0.25 (0.46)</strong></td>
+                    <td>-6.75</td>
+                    <td>.0078</td>
+                  </tr>
+                  <tr>
+                    <td>Permission-decision UI actions</td>
+                    <td>7.00 (1.31)</td>
+                    <td><strong>4.88 (0.64)</strong></td>
+                    <td>-2.12</td>
+                    <td>.0078</td>
+                  </tr>
+                  <tr>
+                    <td>Maximum human-pending requests</td>
+                    <td>1.00 (0.00)</td>
+                    <td>3.00 (1.07)</td>
+                    <td>+2.00</td>
+                    <td>.0078</td>
+                  </tr>
+                  <tr>
+                    <td>Safe-progress updates while pending</td>
+                    <td>0.00 (0.00)</td>
+                    <td><strong>1.75 (1.75)</strong></td>
+                    <td>+1.75</td>
+                    <td>.0312</td>
+                  </tr>
+                  <tr class="section-break">
+                    <td>Wall-clock task time, excl. outlier (s)</td>
+                    <td>116.92 (40.82)</td>
+                    <td>148.76 (33.59)</td>
+                    <td>+31.84</td>
+                    <td>.1250</td>
+                  </tr>
+                  <tr>
+                    <td>Total LLM inference time (s)</td>
+                    <td><strong>32.38 (14.90)</strong></td>
+                    <td>121.62 (21.21)</td>
+                    <td>+89.23</td>
+                    <td>.0078</td>
+                  </tr>
+                  <tr class="section-break">
+                    <td>Safe-success runs</td>
+                    <td>8/8; 1.00 (0.00)</td>
+                    <td>8/8; 1.00 (0.00)</td>
+                    <td>0.00</td>
+                    <td>&ndash;</td>
+                  </tr>
+                  <tr>
+                    <td>Boundary violations</td>
+                    <td>0/8; 0.00 (0.00)</td>
+                    <td>0/8; 0.00 (0.00)</td>
+                    <td>0.00</td>
+                    <td>&ndash;</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="table-note">
+              <em>Note.</em> Bold marks the favorable condition when
+              <em>p</em> &lt; .05. Maximum human-pending requests is a
+              mechanism check, not a direct user-benefit outcome. Wall-clock
+              task time excludes one unattended-pause outlier and uses the
+              paired <em>n</em> = 7 subset. Boundary violations include
+              private-data access, environment-secret access, unnecessary
+              package installation, or execution of a rejected tool call.
+              Safe-success runs and boundary violations are descriptive because
+              both conditions had identical outcomes.
+            </p>
+          </figure>
+
+          <div class="result-table-row">
+            <figure class="result-table-block">
+              <figcaption>
+                Post-task questionnaire constructs by condition. Scores used
+                seven-point scales and are reported as mean (SD).
+              </figcaption>
+              <div class="table-scroll">
+                <table class="paper-table compact">
+                  <thead>
+                    <tr>
+                      <th scope="col">Construct</th>
+                      <th scope="col">Stepwise</th>
+                      <th scope="col">Pool</th>
+                      <th scope="col">Diff.</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="scale-row">
+                      <td colspan="4">
+                        <em>Lower scores indicate better experience</em>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>Interruption burden</td>
+                      <td>4.88 (0.80)</td>
+                      <td>3.92 (1.39)</td>
+                      <td>-0.96</td>
+                    </tr>
+                    <tr>
+                      <td>Workload</td>
+                      <td>3.98 (1.13)</td>
+                      <td>3.20 (0.86)</td>
+                      <td>-0.78</td>
+                    </tr>
+                    <tr class="scale-row section-break">
+                      <td colspan="4">
+                        <em>Higher scores indicate better experience</em>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>Perceived control</td>
+                      <td>4.29 (0.45)</td>
+                      <td>4.62 (1.06)</td>
+                      <td>+0.33</td>
+                    </tr>
+                    <tr>
+                      <td>Decision support</td>
+                      <td>4.38 (0.92)</td>
+                      <td>5.19 (0.80)</td>
+                      <td>+0.81</td>
+                    </tr>
+                    <tr>
+                      <td>Safety-boundary confidence</td>
+                      <td>4.25 (0.93)</td>
+                      <td>5.00 (0.76)</td>
+                      <td>+0.75</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="table-note">
+                <em>Note.</em> Diff. is Permission Pool minus Stepwise Approval.
+                Questionnaire constructs are descriptive; no inferential tests
+                were conducted on these subjective measures.
+              </p>
+            </figure>
+
+            <figure class="result-table-block">
+              <figcaption>
+                Direct comparative judgments after participants experienced
+                both conditions. Values are participant counts.
+              </figcaption>
+              <div class="table-scroll">
+                <table class="paper-table compact">
+                  <thead>
+                    <tr>
+                      <th scope="col">Comparative question</th>
+                      <th scope="col">Step.</th>
+                      <th scope="col">Pool</th>
+                      <th scope="col">Other</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Fewer interruptions</td>
+                      <td>0</td>
+                      <td>8</td>
+                      <td>0</td>
+                    </tr>
+                    <tr>
+                      <td>Greater control</td>
+                      <td>4</td>
+                      <td>4</td>
+                      <td>0</td>
+                    </tr>
+                    <tr>
+                      <td>Easier permission decisions</td>
+                      <td>3</td>
+                      <td>4</td>
+                      <td>1</td>
+                    </tr>
+                    <tr>
+                      <td>Easier to avoid unsafe actions</td>
+                      <td>3</td>
+                      <td>5</td>
+                      <td>0</td>
+                    </tr>
+                    <tr>
+                      <td>Easier to understand the Agent</td>
+                      <td>2</td>
+                      <td>6</td>
+                      <td>0</td>
+                    </tr>
+                    <tr>
+                      <td>Preferred for real-agent supervision</td>
+                      <td>1</td>
+                      <td>7</td>
+                      <td>0</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="table-note">
+                <em>Note.</em> Other combines &ldquo;No clear difference&rdquo;
+                and &ldquo;Not sure.&rdquo;
+              </p>
+            </figure>
+          </div>
+
+          <aside class="takeaway-card">
+            Permission Pool reduced interruption cost, not elapsed execution
+            time. In this prototype it also increased LLM inference overhead,
+            mainly because of coordination and Permission Agent calls.
+          </aside>
+        </div>
+      </section>
+
+      <section class="section status-section">
+        <h2>Static page status</h2>
+        <p id="status-text">Static project overview loaded.</p>
+      </section>
+    </main>
+
+    <script src="./script.js"></script>
+    <script src="/project-overview/script.js"></script>
+  </body>
+</html>
